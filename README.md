@@ -1,124 +1,124 @@
 # AldinAldinAPI
 
-The backend of the AldinAldin marketplace: several sellers sell from a single shared catalog. The web app ([AldinAldinUI](https://github.com/mertcanatalay/AldinAldinUI)) and the mobile app ([AldinAldinMobile](https://github.com/mertcanatalay/AldinAldinMobile)) both use this API.
+AldinAldin pazaryerinin backend'i: birden fazla satıcı tek bir ortak katalog üzerinden satış yapar. Web uygulaması ([AldinAldinUI](https://github.com/mertcanatalay/AldinAldinUI)) ve mobil uygulama ([AldinAldinMobile](https://github.com/mertcanatalay/AldinAldinMobile)) bu API'yi kullanır.
 
-## Technologies
+## Teknolojiler
 
 | | |
 | --- | --- |
 | Platform | .NET 10, ASP.NET Core Web API |
-| Database | PostgreSQL + EF Core 10 (Npgsql), code-first migrations |
-| Identity | ASP.NET Identity, JWT + refresh token, roles: `Buyer`, `Seller` (`Admin` is defined but has no panel) |
-| Application | MediatR (CQRS), FluentValidation |
-| Cart | Redis (StackExchange.Redis) |
-| Real-time | SignalR (`/hubs/app`): new orders, status changes, notifications |
-| Files | Cloudinary or SFTP (`Storage:Provider`) |
-| Mail | MailKit SMTP or log only (`Mail:Provider`) |
-| Logging | Serilog (+ Seq) |
-| Documentation | Swagger / OpenAPI |
+| Veritabanı | PostgreSQL + EF Core 10 (Npgsql), code-first migration'lar |
+| Kimlik | ASP.NET Identity, JWT + refresh token, roller: `Buyer`, `Seller` (`Admin` tanımlı ama paneli yok) |
+| Uygulama | MediatR (CQRS), FluentValidation |
+| Sepet | Redis (StackExchange.Redis) |
+| Anlık bildirim | SignalR (`/hubs/app`): yeni sipariş, durum değişikliği, bildirimler |
+| Dosyalar | Cloudinary veya SFTP (`Storage:Provider`) |
+| Mail | MailKit SMTP veya yalnızca log (`Mail:Provider`) |
+| Loglama | Serilog (+ Seq) |
+| Dokümantasyon | Swagger / OpenAPI |
 
-## Getting started
+## Başlangıç
 
-Requirements: .NET 10 SDK, PostgreSQL (5432), Redis (6379). Locally they can run in docker.
+Gereksinimler: .NET 10 SDK, PostgreSQL (5432), Redis (6379). Yerelde docker'da çalıştırılabilirler.
 
 ```bash
-# 1) Personal settings: copy the sample and fill it in (this file is in .gitignore)
+# 1) Kişisel ayarlar: örnek dosyayı kopyalayıp doldurun (bu dosya .gitignore'da)
 cp Presentation/AldinAldinAPI.Api/appsettings.Local.example.json Presentation/AldinAldinAPI.Api/appsettings.Local.json
 
-# 2) Database schema
+# 2) Veritabanı şeması
 dotnet ef database update -p Infrastructure/AldinAldinAPI.Persistence -s Presentation/AldinAldinAPI.Api
 
-# 3) Run
+# 3) Çalıştırma
 dotnet run --project Presentation/AldinAldinAPI.Api     # http://localhost:5084  (Swagger: /swagger)
 ```
 
-Settings in `appsettings.Local.json`:
+`appsettings.Local.json` içindeki ayarlar:
 
-| Key | Description |
+| Anahtar | Açıklama |
 | --- | --- |
-| `Token:SecurityKey` | JWT signing key |
-| `Cloudinary:*` | Photo uploads (for `Storage:Provider = Cloudinary`) |
-| `Mail:*` | Default is `Provider: Log`: mails are only written to the log. For real sending use `Smtp` + Host/Port/Username/Password (the sample has a Gmail example) |
-| `Sftp:Password` | For `Storage:Provider = Sftp` |
+| `Token:SecurityKey` | JWT imzalama anahtarı |
+| `Cloudinary:*` | Fotoğraf yükleme (`Storage:Provider = Cloudinary` için) |
+| `Mail:*` | Varsayılan `Provider: Log`: mailler yalnızca loga yazılır. Gerçek gönderim için `Smtp` + Host/Port/Username/Password (örnek dosyada Gmail örneği var) |
+| `Sftp:Password` | `Storage:Provider = Sftp` için |
 
-In `appsettings.json`: `ConnectionStrings:PostgreSQL`, `Redis`, the `Cors:Origins` / `Client:Url` of the web app (default `http://localhost:5173`).
+`appsettings.json` içinde: `ConnectionStrings:PostgreSQL`, `Redis`, web uygulamasının `Cors:Origins` / `Client:Url` adresi (varsayılan `http://localhost:5173`).
 
-## Layers
+## Katmanlar
 
 ```
 Core/
-  AldinAldinAPI.Domain          Entities (Product, Listing, Order, Shipment, Store…), enums, role constants
-  AldinAldinAPI.Application     Business rules: Features, DTOs, Mapping, Behaviors, interfaces (repository, services)
+  AldinAldinAPI.Domain          Entity'ler (Product, Listing, Order, Shipment, Store…), enum'lar, rol sabitleri
+  AldinAldinAPI.Application     İş kuralları: Features, DTO'lar, Mapping, Behavior'lar, arayüzler (repository, servisler)
 Infrastructure/
-  AldinAldinAPI.Persistence     DbContext, EF configurations, migrations, repositories
-  AldinAldinAPI.Infrastructure  JWT, mail, file storage
-  AldinAldinAPI.Redis           Cart store (ICartStore)
+  AldinAldinAPI.Persistence     DbContext, EF ayarları, migration'lar, repository'ler
+  AldinAldinAPI.Infrastructure  JWT, mail, dosya depolama
+  AldinAldinAPI.Redis           Sepet deposu (ICartStore)
   AldinAldinAPI.SignalR         Hub + IRealtimeNotifier
 Presentation/
-  AldinAldinAPI.Api             Controllers, middlewares (exceptions, log context), Program.cs
+  AldinAldinAPI.Api             Controller'lar, middleware'ler (hata, log bağlamı), Program.cs
 ```
 
-Dependencies point inward: Application only knows interfaces such as `ICartStore` and `IFileStorage`, and Infrastructure provides the implementations.
+Bağımlılıklar içe doğru akar: Application yalnızca `ICartStore` ve `IFileStorage` gibi arayüzleri bilir, gerçek uygulamaları Infrastructure sağlar.
 
-### Features layout
+### Features düzeni
 
-Each operation lives in its own file, and the namespace matches the folder:
+Her işlem kendi dosyasındadır ve namespace klasörle aynıdır:
 
 ```
 Application/Features/Orders/
-  Commands/    CreateOrder.cs, CancelOrder.cs, UpdateOrderStatus.cs      (change data: command + handler)
-  Queries/     GetMyOrders.cs, GetOrderByNo.cs, GetSellerOrdersPage.cs   (read data: query + handler)
+  Commands/    CreateOrder.cs, CancelOrder.cs, UpdateOrderStatus.cs      (veri değiştirenler: command + handler)
+  Queries/     GetMyOrders.cs, GetOrderByNo.cs, GetSellerOrdersPage.cs   (veri okuyanlar: query + handler)
   Validators/  CreateOrderValidator.cs, …
 ```
 
-- Helpers shared by several operations sit in the feature root: `Products/CatalogFilters.cs`, `Cart/CartService.cs`, `Seller/SellerPaging.cs`, …
-- `DTOs/`: one file per DTO.
-- `Mapping/`: `x.ToDto()` conversions, one file per entity (`partial class Mappings`).
+- Birden çok işlemin kullandığı yardımcılar özellik klasörünün kökündedir: `Products/CatalogFilters.cs`, `Cart/CartService.cs`, `Seller/SellerPaging.cs`, …
+- `DTOs/`: her DTO ayrı dosyada.
+- `Mapping/`: `x.ToDto()` dönüşümleri, entity başına bir dosya (`partial class Mappings`).
 
-### Request flow
+### İsteğin akışı
 
-`Controller → MediatR → LoggingBehavior → ValidationBehavior (FluentValidation, 400 + Turkish messages on error) → Handler → Repository/EF → ToDto()`
+`Controller → MediatR → LoggingBehavior → ValidationBehavior (FluentValidation, hatada 400 + Türkçe mesajlar) → Handler → Repository/EF → ToDto()`
 
-Errors are turned into a `{ message, errors }` JSON response by `ExceptionMiddleware`.
+Hatalar `ExceptionMiddleware` tarafından `{ message, errors }` biçiminde JSON yanıta çevrilir.
 
-Adding a new endpoint: write the query/command + handler (and a validator if needed) under `Features/<Topic>/Queries|Commands/`, then call `mediator.Send(...)` from the controller. Handlers and validators are found automatically from the assembly.
+Yeni endpoint eklemek: `Features/<Konu>/Queries|Commands/` altına query/command + handler (gerekirse validator) yazın, sonra controller'dan `mediator.Send(...)` ile çağırın. Handler'lar ve validator'lar derlemeden otomatik bulunur.
 
-## Key business rules
+## Önemli iş kuralları
 
-- **Multi-seller catalog**
-  - `Product` is the catalog product. `Listing` is one store's offer for that product (price, stock, SKU, shipping).
-  - Several stores can sell the same product.
-  - Featured offer order: in stock → cheapest → ships today → highest store rating.
-  - Only the seller who created the product can change its catalog details (`CanEditCatalog`). The others manage only their own offer.
-  - When adding a product, the seller first searches the catalog (by barcode too). If the product exists, the seller only makes an offer.
-- **Orders**
-  - For an order with several sellers, a separate `Shipment` (parcel) is created per seller.
-  - Each seller ships their own parcel and enters the carrier and tracking number.
-  - The buyer sees all parcels, a seller sees only their own.
-- **Returns**: the buyer opens a request for a delivered item. The seller approves or rejects it, and an approved return is refunded.
-- **Reviews**: only a buyer who bought and received the product can review it. The seller can reply.
-- **Favorites**: stored per product and per user (the `Favorites` table). The guest favorites the client sends are merged on login (`POST /favorites/merge`).
-- **Cart**: in Redis (30 days). The guest cart is merged into the account on login.
-- **Soft delete**: deleted records stay in the database with a flag and are left out by global query filters.
+- **Çok satıcılı katalog**
+  - `Product` katalogdaki üründür. `Listing` bir mağazanın o ürün için verdiği tekliftir (fiyat, stok, SKU, kargo).
+  - Aynı ürünü birden fazla mağaza satabilir.
+  - Öne çıkan teklif sırası: stokta olan → en ucuz → bugün kargoda → mağaza puanı yüksek.
+  - Ürünün katalog bilgisini yalnızca ürünü açan satıcı değiştirebilir (`CanEditCatalog`). Diğerleri yalnızca kendi tekliflerini yönetir.
+  - Ürün eklerken satıcı önce katalogda arar (barkodla da). Ürün varsa yalnızca teklif verir.
+- **Siparişler**
+  - Birden çok satıcı içeren siparişte her satıcı için ayrı bir `Shipment` (paket) oluşur.
+  - Her satıcı kendi paketini kargolar ve kargo firması ile takip numarasını girer.
+  - Alıcı tüm paketleri görür, satıcı yalnızca kendi paketini.
+- **İadeler**: alıcı teslim edilmiş ürün için talep açar. Satıcı onaylar ya da reddeder, onaylanan iade geri ödenir.
+- **Değerlendirmeler**: yalnızca ürünü satın alıp teslim almış alıcı yorum yapabilir. Satıcı yoruma yanıt verebilir.
+- **Favoriler**: ürün ve kullanıcı başına tutulur (`Favorites` tablosu). İstemcinin gönderdiği misafir favorileri girişte birleştirilir (`POST /favorites/merge`).
+- **Sepet**: Redis'te (30 gün). Misafir sepeti girişte hesaba birleştirilir.
+- **Soft delete**: silinen kayıtlar veritabanında işaretlenerek kalır ve global sorgu filtreleriyle listelerin dışında tutulur.
 
-## Pagination
+## Sayfalama
 
-All lists return `PagedResult<T>(Items, Total, Page, PageSize, Counts?, Average?)`. `Counts` holds the tab counts (e.g. `"Kargoda": 2`), `Average` the average rating.
+Tüm listeler `PagedResult<T>(Items, Total, Page, PageSize, Counts?, Average?)` döndürür. `Counts` sekme sayılarını (ör. `"Kargoda": 2`), `Average` ortalama puanı taşır.
 
-Parameters: `?page=1&pageSize=20`. Each list caps the maximum page size: catalog 60, seller lists 100.
+Parametreler: `?page=1&pageSize=20`. Her liste en büyük sayfa boyutunu sınırlar: katalog 60, satıcı listeleri 100.
 
-Handler pattern:
-1. Count.
-2. Fetch only the Ids of the current page (from the sorted query).
-3. Load the details by those Ids with `WithDetails()`.
+Handler kalıbı:
+1. Say.
+2. Yalnızca o sayfanın Id'lerini çek (sıralı sorgudan).
+3. Detayları bu Id'lerle `WithDetails()` ile yükle.
 
-This avoids `Skip/Take` on an `Include` query.
+Bu, `Include`'lu sorguda `Skip/Take` kullanmayı önler.
 
-| Endpoint | Note |
+| Endpoint | Not |
 | --- | --- |
-| `GET /products` | Catalog: category, subcategory, brand, price, search, sort |
-| `GET /products/facets` | Filter counts |
-| `GET /products/{id}/reviews` | `rating` filter, average |
-| `GET /stores/{id}/products` | Store page |
-| `GET /orders/me`, `GET /returns/me`, `GET /favorites` | Buyer lists (`GET /favorites/ids`: heart icons only) |
-| `GET /seller/orders \| products \| reviews \| returns \| notifications` | Seller panel, `GET /seller/summary`: menu badge counts |
+| `GET /products` | Katalog: kategori, alt kategori, marka, fiyat, arama, sıralama |
+| `GET /products/facets` | Filtre sayıları |
+| `GET /products/{id}/reviews` | `rating` filtresi, ortalama |
+| `GET /stores/{id}/products` | Mağaza sayfası |
+| `GET /orders/me`, `GET /returns/me`, `GET /favorites` | Alıcı listeleri (`GET /favorites/ids`: yalnızca kalp ikonları için) |
+| `GET /seller/orders \| products \| reviews \| returns \| notifications` | Satıcı paneli, `GET /seller/summary`: menü rozet sayıları |
