@@ -1,6 +1,6 @@
 # AldinAldin UI
 
-AldinAldin pazaryerinin web uygulaması: alıcı mağazası ve **satıcı paneli**. Backend'i [AldinAldinAPI](https://github.com/mertcanatalay/AldinAldinAPI).
+AldinAldin pazaryerinin web uygulaması: alıcı mağazası ve **satıcı paneli**. Backend'i [AldinAldinAPI](../AldinAldinAPI).
 
 React 19 + Vite + TypeScript · MUI 9 · React Router 8 · Axios · material-react-table · SignalR · react-toastify · @zxing/browser
 

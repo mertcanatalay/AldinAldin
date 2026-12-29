@@ -1,6 +1,6 @@
 # AldinAldin Mobile
 
-AldinAldin pazaryerinin iOS / Android uygulaması, yalnızca **alıcılar** için (satıcı paneli web'de: [AldinAldinUI](https://github.com/mertcanatalay/AldinAldinUI)). Backend'i [AldinAldinAPI](https://github.com/mertcanatalay/AldinAldinAPI). Hesap, sepet ve favoriler web uygulamasıyla ortaktır.
+AldinAldin pazaryerinin iOS / Android uygulaması, yalnızca **alıcılar** için (satıcı paneli web'de: [AldinAldinUI](../AldinAldinUI)). Backend'i [AldinAldinAPI](../AldinAldinAPI). Hesap, sepet ve favoriler web uygulamasıyla ortaktır.
 
 Expo 58 · React Native 0.88 · expo-router · TanStack Query · zustand · react-hook-form + zod · SignalR · expo-secure-store
 

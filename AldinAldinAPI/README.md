@@ -1,6 +1,6 @@
 # AldinAldinAPI
 
-AldinAldin pazaryerinin backend'i: birden fazla satıcı tek bir ortak katalog üzerinden satış yapar. Web uygulaması ([AldinAldinUI](https://github.com/mertcanatalay/AldinAldinUI)) ve mobil uygulama ([AldinAldinMobile](https://github.com/mertcanatalay/AldinAldinMobile)) bu API'yi kullanır.
+AldinAldin pazaryerinin backend'i: birden fazla satıcı tek bir ortak katalog üzerinden satış yapar. Web uygulaması ([AldinAldinUI](../AldinAldinUI)) ve mobil uygulama ([AldinAldinMobile](../AldinAldinMobile)) bu API'yi kullanır.
 
 ## Teknolojiler
 
