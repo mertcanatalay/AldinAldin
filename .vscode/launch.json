@@ -1,0 +1,37 @@
+{
+  // Run and Debug panelinden (F5) seçilir: breakpoint koyarak hata ayıklamak için.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (debug)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "API: build",
+      "program": "dotnet",
+      "args": ["run", "--no-build", "--project", "${workspaceFolder}/AldinAldinAPI/Presentation/AldinAldinAPI.Api", "--launch-profile", "http"],
+      "cwd": "${workspaceFolder}/AldinAldinAPI/Presentation/AldinAldinAPI.Api",
+      "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
+      "console": "integratedTerminal",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "Now listening on:\\s+(http://\\S+)",
+        "uriFormat": "%s/swagger"
+      }
+    },
+    {
+      "name": "UI (Chrome debug)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/AldinAldinUI"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "API debug + UI",
+      "configurations": ["API (debug)"],
+      "preLaunchTask": "UI: çalıştır",
+      "stopAll": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "dbaeumer.vscode-eslint",
+    "oxc.oxc-vscode",
+    "expo.vscode-expo-tools",
+    "humao.rest-client"
+  ]
+}

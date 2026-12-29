@@ -1,0 +1,13 @@
+{
+  "dotnet.defaultSolution": "AldinAldinAPI/AldinAldinAPI.slnx",
+  "typescript.tsdk": "AldinAldinUI/node_modules/typescript/lib",
+  "files.exclude": {
+    "**/bin": true,
+    "**/obj": true,
+    "**/.expo": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/Migrations/*.Designer.cs": true
+  }
+}

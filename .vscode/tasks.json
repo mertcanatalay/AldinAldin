@@ -1,0 +1,74 @@
+{
+  // Terminal > Run Task ile çalıştırılır. "Hepsini çalıştır" üç projeyi yan yana terminallerde açar.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "API: build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/AldinAldinAPI/Presentation/AldinAldinAPI.Api"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "API: çalıştır (watch)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["watch", "--project", "Presentation/AldinAldinAPI.Api", "--launch-profile", "http"],
+      "options": { "cwd": "${workspaceFolder}/AldinAldinAPI" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "aldinaldin", "panel": "dedicated" }
+    },
+    {
+      "label": "API: veritabanını güncelle",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["ef", "database", "update", "-p", "Infrastructure/AldinAldinAPI.Persistence", "-s", "Presentation/AldinAldinAPI.Api"],
+      "options": { "cwd": "${workspaceFolder}/AldinAldinAPI" },
+      "problemMatcher": []
+    },
+    {
+      "label": "UI: çalıştır",
+      "type": "npm",
+      "script": "dev",
+      "path": "AldinAldinUI",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "aldinaldin", "panel": "dedicated" }
+    },
+    {
+      "label": "Mobil: çalıştır",
+      "type": "shell",
+      "command": "npx expo start",
+      "options": { "cwd": "${workspaceFolder}/AldinAldinMobile" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "aldinaldin", "panel": "dedicated" }
+    },
+    {
+      "label": "Altyapı: Docker (PostgreSQL, Redis, Seq)",
+      "type": "shell",
+      "command": "docker start aldinaldin-pg aldinaldin-redis aldinaldin-seq 2>/dev/null || (docker run -d --name aldinaldin-pg -p 5432:5432 -e POSTGRES_PASSWORD=123456 postgres; docker run -d --name aldinaldin-redis -p 6379:6379 redis; docker run -d --name aldinaldin-seq -p 5341:80 -e ACCEPT_EULA=Y datalust/seq)",
+      "problemMatcher": []
+    },
+    {
+      "label": "Bağımlılıkları kur (npm install)",
+      "type": "shell",
+      "command": "(cd AldinAldinUI && npm install) && (cd AldinAldinMobile && npm install)",
+      "problemMatcher": []
+    },
+    {
+      "label": "Hepsini çalıştır",
+      "dependsOn": ["API: çalıştır (watch)", "UI: çalıştır", "Mobil: çalıştır"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "API + UI çalıştır",
+      "dependsOn": ["API: çalıştır (watch)", "UI: çalıştır"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    }
+  ]
+}
