@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Core/AldinAldinAPI.Application/AldinAldinAPI.Application.csproj" />
+    <Project Path="Core/AldinAldinAPI.Domain/AldinAldinAPI.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Infrastructure/AldinAldinAPI.Persistence/AldinAldinAPI.Persistence.csproj" />
+    <Project Path="Infrastructure/AldinAldinAPI.Infrastructure/AldinAldinAPI.Infrastructure.csproj" />
+    <Project Path="Infrastructure/AldinAldinAPI.Redis/AldinAldinAPI.Redis.csproj" />
+    <Project Path="Infrastructure/AldinAldinAPI.SignalR/AldinAldinAPI.SignalR.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="Presentation/AldinAldinAPI.Api/AldinAldinAPI.Api.csproj" />
+  </Folder>
+</Solution>
