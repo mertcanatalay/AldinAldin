@@ -1,6 +1,6 @@
 /**
  * AldinAldin tasarım sistemi token'ları
- * Kaynak: AldinAldinTasarimlar/aldinaldin_tasar_m_sistemi.md
+ * Bu dosya tasarım sisteminin tek kaynağıdır (eski tasarım taslakları repodan kaldırıldı).
  */
 export const colors = {
   primary: '#001337',
